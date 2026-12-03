@@ -678,8 +678,8 @@ body { font-family: var(--body); }
   line-height: .99;
 }
 
-.hero h1 { font-size: clamp(3.8rem, 6.05vw, 6.8rem); }
-.hero .title-line { padding: 0 .1em .07em 0; overflow: clip; }
+.hero h1 { font-size: clamp(3.8rem, 6.05vw, 6.8rem); line-height: 1.12; }
+.hero .title-line { padding: .025em .1em .035em 0; overflow: clip; }
 .hero .title-line:nth-child(2) { --line-delay: 85ms; }
 .hero .title-line:nth-child(3) { --line-delay: 155ms; }
 .hero .title-line.accent {
