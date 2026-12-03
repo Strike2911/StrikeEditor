@@ -1,28 +1,24 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { KineticLine, LanguageEntrance, WorkReel, type Language } from "./portfolio-motion";
 import {
   ArrowDown,
   ArrowUpRight,
-  AudioLines,
   Check,
-  Clapperboard,
   Clock3,
-  Gauge,
   Layers3,
   MessageCircle,
   Moon,
   Play,
   Sparkles,
   Sun,
-  WandSparkles,
   Zap,
 } from "lucide-react";
 import { FaDiscord, FaYoutube } from "react-icons/fa6";
 
 type Format = "vertical" | "horizontal";
 type Tier = "basic" | "intermediate" | "complex";
-type Language = "es" | "en";
 type Theme = "light" | "dark";
 
 const media = (path: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`;
@@ -456,8 +452,9 @@ function PortfolioVideo({ src, className, toggleLabel }: { src: string; classNam
     const video = videoRef.current;
     if (!video) return;
     let inView = false;
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     const syncPlayback = () => {
-      if (inView && document.visibilityState === "visible" && !paused) {
+      if (inView && document.visibilityState === "visible" && !paused && motion.matches) {
         void video.play().catch(() => undefined);
       } else {
         video.pause();
@@ -472,9 +469,11 @@ function PortfolioVideo({ src, className, toggleLabel }: { src: string; classNam
     );
     observer.observe(video);
     document.addEventListener("visibilitychange", syncPlayback);
+    motion.addEventListener("change", syncPlayback);
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", syncPlayback);
+      motion.removeEventListener("change", syncPlayback);
       video.pause();
     };
   }, [paused]);
@@ -493,7 +492,7 @@ function PortfolioVideo({ src, className, toggleLabel }: { src: string; classNam
 
   return (
     <>
-      <video ref={videoRef} className={className} src={src} muted loop playsInline preload="metadata" />
+      <video ref={videoRef} className={className} src={src} poster={src.replace(/\.mp4$/, "-poster.webp")} muted loop playsInline preload="none" />
       {toggleLabel && (
         <button className="video-toggle" type="button" onClick={togglePlayback} aria-label={toggleLabel} aria-pressed={paused}>
           <Play size={17} fill="currentColor" />
@@ -503,9 +502,18 @@ function PortfolioVideo({ src, className, toggleLabel }: { src: string; classNam
   );
 }
 
-function ContextLedger({ items }: { items: readonly (readonly [string, string])[] }) {
+function PortfolioMascot({ role, image, note }: { role: string; image: string; note: string }) {
   return (
-    <div className="context-ledger" aria-label="Datos rápidos">
+    <div className={"strike-guide strike-guide-" + role}>
+      <span><b>Strike</b>{note}</span>
+      <img src={media("/media/strike-v2-" + image + ".webp")} alt="" loading="lazy" />
+    </div>
+  );
+}
+
+function ContextLedger({ items, language }: { items: readonly (readonly [string, string])[]; language: Language }) {
+  return (
+    <div className="context-ledger" aria-label={language === "es" ? "Datos rápidos" : "Quick facts"}>
       {items.map(([value, label], index) => (
         <span key={`${value}-${label}`}><i>0{index + 1}</i><b>{value}</b><small>{label}</small></span>
       ))}
@@ -562,12 +570,46 @@ function AnimatedMetric({ label, target }: { label: string; target: number }) {
   );
 }
 
+const languageKey = "strike-language";
+
 export default function Portfolio() {
+  const [language, setLanguage] = useState<Language | null>(null);
+  const [fromEntrance, setFromEntrance] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(languageKey);
+      if (saved === "es" || saved === "en") setLanguage(saved);
+    } catch {
+      // The chooser still works when browser storage is unavailable.
+    }
+  }, []);
+
+  const choose = (next: Language) => {
+    if (!language) setFromEntrance(true);
+    setLanguage(next);
+    try {
+      window.localStorage.setItem(languageKey, next);
+    } catch {
+      // The selection still applies to this visit.
+    }
+  };
+
+  return language
+    ? <PortfolioBody language={language} setLanguage={choose} fromEntrance={fromEntrance} />
+    : <LanguageEntrance onSelect={choose} />;
+}
+
+function PortfolioBody({ language, setLanguage, fromEntrance }: {
+  language: Language;
+  setLanguage: (language: Language) => void;
+  fromEntrance: boolean;
+}) {
   const shell = useRef<HTMLElement>(null);
   const pointer = useRef({ x: -500, y: -500 });
   const pointerFrame = useRef(0);
-  const [language, setLanguage] = useState<Language>("es");
-  const [theme, setTheme] = useState<Theme>("light");
+  const heroTitle = useRef<HTMLHeadingElement>(null);
+  const [theme, setTheme] = useState<Theme | null>(null);
   const [format, setFormat] = useState<Format>("vertical");
   const [tier, setTier] = useState<Tier>("intermediate");
   const [amount, setAmount] = useState(1);
@@ -588,20 +630,44 @@ export default function Portfolio() {
   }, [language]);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("strike-theme");
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem("strike-theme");
+    } catch {
+      // Follow the browser theme if storage is unavailable.
+    }
     const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     setTheme(saved === "dark" || saved === "light" ? saved : preferred);
   }, []);
 
   useEffect(() => {
+    if (!theme) return;
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
-    window.localStorage.setItem("strike-theme", theme);
+    try {
+      window.localStorage.setItem("strike-theme", theme);
+    } catch {
+      // The theme still applies to this visit.
+    }
   }, [theme]);
 
   useEffect(() => {
+    const targetId = window.location.hash.slice(1);
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(targetId);
+      if (target) target.scrollIntoView({ behavior: "instant" });
+      else if (fromEntrance) heroTitle.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [fromEntrance]);
+
+  useEffect(() => {
     const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add("visible")),
+      (entries) => entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
+      }),
       { threshold: 0.12 },
     );
     const nodes = document.querySelectorAll(".reveal");
@@ -629,6 +695,7 @@ export default function Portfolio() {
   };
 
   const updatePointer = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const target = shell.current;
     pointer.current = { x: event.clientX, y: event.clientY };
     if (!target) return;
@@ -648,14 +715,15 @@ export default function Portfolio() {
   const stepIcons = [<MessageCircle key="brief" />, <Layers3 key="structure" />, <Sparkles key="edit" />, <Check key="delivery" />];
 
   return (
-    <main ref={shell} className="site-shell" onPointerMove={updatePointer}>
+    <main ref={shell} className={fromEntrance ? "site-shell from-entrance" : "site-shell"} onPointerMove={updatePointer}>
+      {fromEntrance && <div className="entrance-wipe" aria-hidden="true" />}
       <ParticleField pointer={pointer} />
       <div className="pointer-glow" aria-hidden="true" />
       <div className="screen-vignette" aria-hidden="true" />
       <nav className="nav" aria-label={c.nav.label}>
-        <a className="brand brand-easter" href="#inicio" aria-label="Strike Editor, inicio">
+        <a className="brand brand-easter" href="#inicio" aria-label={language === "es" ? "Strike Editor, inicio" : "Strike Editor, home"}>
           <span className="brand-mark">
-            <img className="brand-image-default" src={media("/media/strike-avatar-new.webp")} alt="" />
+            <img className="brand-image-default" src={media("/media/strike-photo-october.webp")} alt="" />
             <img className="brand-image-egg" src={media("/media/ryan-gosling.webp")} alt="" />
           </span>
           <span className="brand-copy"><b>STRIKE EDITOR</b><i>RYAN GOSLING</i></span>
@@ -669,8 +737,8 @@ export default function Portfolio() {
         </div>
         <div className="nav-side">
           <div className="language-switch" role="group" aria-label={c.languageLabel}>
-            <button className={language === "es" ? "active" : ""} onClick={() => setLanguage("es")} aria-pressed={language === "es"}><span aria-hidden="true">🇪🇸</span><b>ES</b></button>
-            <button className={language === "en" ? "active" : ""} onClick={() => setLanguage("en")} aria-pressed={language === "en"}><span aria-hidden="true">🇺🇸</span><b>EN</b></button>
+            <button className={language === "es" ? "active" : ""} onClick={() => setLanguage("es")} aria-pressed={language === "es"} aria-label="Español" lang="es"><b>ES</b></button>
+            <button className={language === "en" ? "active" : ""} onClick={() => setLanguage("en")} aria-pressed={language === "en"} aria-label="English" lang="en"><b>EN</b></button>
           </div>
           <button
             className="theme-toggle"
@@ -682,8 +750,8 @@ export default function Portfolio() {
             <Sun className="theme-sun" aria-hidden="true" />
             <Moon className="theme-moon" aria-hidden="true" />
           </button>
-          <a href="https://www.youtube.com/@ElStrikew" target="_blank" rel="noreferrer" aria-label="YouTube de Strike"><FaYoutube /></a>
-          <a href="https://discord.gg/KNh3ZtNkUu" target="_blank" rel="noreferrer" aria-label="Discord para clientes"><FaDiscord /></a>
+          <a href="https://www.youtube.com/@ElStrikew" target="_blank" rel="noreferrer" aria-label={language === "es" ? "YouTube de Strike" : "Strike on YouTube"}><FaYoutube /></a>
+          <a href="https://discord.gg/KNh3ZtNkUu" target="_blank" rel="noreferrer" aria-label={language === "es" ? "Discord para clientes" : "Client Discord"}><FaDiscord /></a>
           <div className="nav-status"><span>{c.nav.available}</span></div>
         </div>
       </nav>
@@ -691,10 +759,12 @@ export default function Portfolio() {
       <header className="hero" id="inicio">
         <div className="hero-copyblock">
           <p className="kicker hero-kicker">{c.hero.kicker}</p>
-          <h1 aria-label={c.hero.aria}>
-            <span className="title-line"><i>{c.hero.title[0]}</i></span>
-            <span className="title-line"><i>{c.hero.title[1]}</i></span>
-            <span className="title-line accent"><i>{c.hero.title[2]}</i></span>
+          <h1 ref={heroTitle} tabIndex={-1} aria-label={c.hero.aria} key={language}>
+            {c.hero.title.map((line, index) => (
+              <span className={index === 2 ? "title-line accent" : "title-line"} aria-hidden="true" key={line}>
+                <KineticLine text={line} />
+              </span>
+            ))}
           </h1>
           <p className="hero-intro">{c.hero.intro}</p>
           <div className="hero-actions">
@@ -704,6 +774,7 @@ export default function Portfolio() {
         </div>
 
         <div className="hero-stage">
+          <span className="hero-frame-echo" aria-hidden="true" />
           <div className="hero-media">
             <PortfolioVideo src={media("/media/poke-elle-edit.mp4")} />
             <span className="media-label"><Play size={11} fill="currentColor" /> {c.hero.selected}</span>
@@ -711,27 +782,12 @@ export default function Portfolio() {
             <i className="scrub-line" aria-hidden="true" />
           </div>
           <div className="identity-card" data-status={c.nav.available.toUpperCase()}>
-            <span className="identity-avatar"><img src={media("/media/strike-avatar-new.webp")} alt="Strike" /></span>
+            <span className="identity-avatar"><img src={media("/media/strike-photo-october.webp")} alt="Strike" /></span>
             <div><small>{c.hero.role}</small><strong>STRIKE</strong><em>{c.hero.note}</em></div>
             <i aria-hidden="true" />
           </div>
-          <div className="orbit-object" aria-hidden="true">
-            <span className="orbit-ring ring-a" /><span className="orbit-ring ring-b" />
-            <i /><b />
-          </div>
-          <span className="stage-index">STK—01</span>
         </div>
       </header>
-
-      <div className="client-strip" aria-label={c.clients}>
-        <div className="client-track">
-          {[...Array(2)].flatMap((_, group) =>
-            ["Rabanito", "Sara Guzo", "Maog", "Megazote", "Poke Elle", "Rykozio", "Nini"].map((name) => (
-              <span key={`${group}-${name}`}>{name}</span>
-            )),
-          )}
-        </div>
-      </div>
 
       <div className="toolbelt" aria-label={c.tools}>
         <span className="toolbelt-label">{c.arsenal}</span>
@@ -743,30 +799,27 @@ export default function Portfolio() {
           ))}
         </div>
       </div>
-      <div className="signal-rack" aria-label={language === "es" ? "Criterios de edición" : "Editing principles"}>
-        {c.signals.map(([title, note], index) => {
-          const icons = [<Clapperboard key="story" />, <Gauge key="pace" />, <WandSparkles key="motion" />, <AudioLines key="sound" />];
-          return <article key={title}><span>{icons[index]}</span><div><b>{title}</b><small>{note}</small></div><i>0{index + 1}</i></article>;
-        })}
-      </div>
 
       <section className="section" id="trabajos" data-index="01" data-label={language === "es" ? "SELECCIÓN" : "SELECTION"}>
         <div className="section-head reveal">
           <div><p className="kicker">{c.work.kicker}</p><h2>{c.work.title[0]}<br /><em>{c.work.title[1]}</em></h2></div>
           <div className="section-context">
             <p className="section-lead">{c.work.lead}</p>
-            <ContextLedger items={language === "es"
-              ? [["07", "CLIENTES"], ["02", "FORMATOS"], ["ES/EN", "IDIOMAS"]]
-              : [["07", "CLIENTS"], ["02", "FORMATS"], ["ES/EN", "LANGUAGES"]]} />
+            <ContextLedger language={language} items={language === "es"
+              ? [["08", "CLIENTES"], ["02", "FORMATOS"], ["ES/EN", "IDIOMAS"]]
+              : [["08", "CLIENTS"], ["02", "FORMATS"], ["ES/EN", "LANGUAGES"]]} />
           </div>
+          <PortfolioMascot role="work" image="hello" note={language === "es" ? "Aquí dejé algunos ejemplos" : "Here are a few examples"} />
         </div>
+
+        <WorkReel language={language} />
 
         <div className="featured-grid reveal">
           <article className="project project-tall">
-            <PortfolioVideo src={media("/media/strike-short-rabanito.mp4")} />
+            <PortfolioVideo src={media("/media/rabanito-haunted-paws.mp4")} />
             <div className="project-info">
               <div className="project-person"><img src={media("/media/rabanito-avatar.jpg")} alt="" /><div><h3>Rabanito</h3><p>{c.work.rabanito}</p></div></div>
-              <a className="arrow-link" href="https://www.instagram.com/reel/DYx3NZXx2_y/" target="_blank" rel="noreferrer" aria-label={`${c.work.view} Rabanito`}><ArrowUpRight /></a>
+              <a className="arrow-link" href="https://youtube.com/shorts/5mQlMNnqYCE" target="_blank" rel="noreferrer" aria-label={`${c.work.view} Rabanito`}><ArrowUpRight /></a>
             </div>
           </article>
           <article className="project project-wide">
@@ -791,7 +844,8 @@ export default function Portfolio() {
             { name: "Maog", type: c.work.maog, avatar: "/media/maog-avatar.jpg", clip: "/media/maog-terraria.mp4", url: "https://youtu.be/aZ5Z5jDBg2U" },
             { name: "Megazote", type: c.work.megazote, avatar: "/media/megazote-avatar.jpg", clip: "/media/megazote-roblox.mp4", url: "https://www.youtube.com/shorts/ZF2gdtDNE4w" },
             { name: "Nini", type: c.work.nini, avatar: "/media/nini-avatar.png", clip: "/media/nini-poppy-playtime.mp4", url: "https://youtu.be/Hxlt1oTFUg4?si=yoIts-Qci4j6uaQT", wide: true },
-          ].map(({ name, type, avatar, clip, url, vertical, wide }, index) => (
+            { name: "GuzoCollects", type: language === "es" ? "Coleccionismo · fútbol" : "Collectibles · football", avatar: "/media/guzo-collects-avatar.webp", clip: "/media/guzo-collector-tin.mp4", url: "https://youtu.be/8DqtajLYGZ4", channel: "https://www.youtube.com/@GuzoCollects", wide: true },
+          ].map(({ name, type, avatar, clip, url, channel, vertical, wide }, index) => (
             <article className={`project-secondary ${vertical ? "vertical-clip" : ""} ${wide ? "wide-clip" : ""}`} key={name}>
               <PortfolioVideo
                 src={media(clip)}
@@ -800,7 +854,7 @@ export default function Portfolio() {
               <div className="project-secondary-shade" />
               <span className="project-secondary-index">0{index + 4}</span>
               <div className="project-info">
-                <div className="project-person"><img src={media(avatar)} alt="" /><div><h3>{name}</h3><p>{type}</p></div></div>
+                <div className="project-person"><img src={media(avatar)} alt="" /><div><h3>{channel ? <a href={channel} target="_blank" rel="noreferrer">{name}</a> : name}</h3><p>{type}</p></div></div>
                 {url && <a className="arrow-link" href={url} target="_blank" rel="noreferrer" aria-label={`${c.work.view} ${name}`}><ArrowUpRight /></a>}
               </div>
             </article>
@@ -813,10 +867,11 @@ export default function Portfolio() {
           <div><p className="kicker">{c.process.kicker}</p><h2>{c.process.title[0]}<br /><em>{c.process.title[1]}</em></h2></div>
           <div className="section-context">
             <p className="section-lead">{c.process.lead}</p>
-            <ContextLedger items={language === "es"
+            <ContextLedger language={language} items={language === "es"
               ? [["04", "ETAPAS"], ["01", "RONDA"], ["24H", "RESPUESTA"]]
               : [["04", "STAGES"], ["01", "ROUND"], ["24H", "REPLY"]]} />
           </div>
+          <PortfolioMascot role="process" image="explain" note={language === "es" ? "Puedo adaptarme a tu estilo" : "I can adapt to your style"} />
         </div>
         <div className="process-console reveal">
           <div className="process-console-bar">
@@ -848,10 +903,11 @@ export default function Portfolio() {
           <div><p className="kicker">{c.pricing.kicker}</p><h2>{c.pricing.title[0]}<br /><em>{c.pricing.title[1]}</em></h2></div>
           <div className="section-context">
             <p className="section-lead">{c.pricing.lead}</p>
-            <ContextLedger items={language === "es"
+            <ContextLedger language={language} items={language === "es"
               ? [["$17", "DESDE"], ["01", "AJUSTE"], ["100%", "CLARO"]]
               : [["$17", "FROM"], ["01", "REVISION"], ["100%", "CLEAR"]]} />
           </div>
+          <PortfolioMascot role="price" image="think" note={language === "es" ? "Si crees que es muy poco, entonces avísame…" : "If you think that’s too low, let me know…"} />
         </div>
 
         <div className="format-switch reveal" role="group" aria-label={c.pricing.formatAria}>
@@ -928,7 +984,7 @@ export default function Portfolio() {
           <div><p className="kicker">{c.collab.kicker}</p><h2 id="collab-title">{c.collab.title[0]}<br /><em>{c.collab.title[1]}</em></h2></div>
           <div className="section-context">
             <p className="section-lead">{c.collab.lead}</p>
-            <ContextLedger items={language === "es"
+            <ContextLedger language={language} items={language === "es"
               ? [["07", "RESEÑAS"], ["REAL", "FEEDBACK"], ["∞", "CONFIANZA"]]
               : [["07", "REVIEWS"], ["REAL", "FEEDBACK"], ["∞", "TRUST"]]} />
           </div>
@@ -968,14 +1024,17 @@ export default function Portfolio() {
 
       <section className="contact reveal" id="contacto">
         <div className="contact-grid" aria-hidden="true" />
+        <PortfolioMascot role="contact" image="contact" note={language === "es" ? "Va, cuéntame qué tienes en mente" : "Tell me what you have in mind"} />
         <p className="kicker light">{c.contact.kicker}</p>
         <h2>{c.contact.title[0]} <em>{c.contact.title[1]}</em></h2>
         <p>{c.contact.lead}</p>
         <div className="contact-actions">
-          <a className="button" href="https://discord.gg/KNh3ZtNkUu" target="_blank" rel="noreferrer">
-            <FaDiscord size={18} /> {c.contact.discord} <ArrowUpRight size={14} />
+          <a className="button" href="mailto:elstrikecontacto@gmail.com" title="elstrikecontacto@gmail.com">
+            {language === "es" ? "Escríbeme por mail" : "Email me"} <ArrowUpRight size={15} />
           </a>
-          <a className="button secondary" href="https://www.youtube.com/@ElStrikew" target="_blank" rel="noreferrer"><FaYoutube size={19} /> YouTube <ArrowUpRight size={15} /></a>
+          <a className="button secondary" href="https://www.instagram.com/strike_2911/" target="_blank" rel="noreferrer">Instagram · @strike_2911</a>
+          <a className="button secondary" href="https://discord.gg/KNh3ZtNkUu" target="_blank" rel="noreferrer"><FaDiscord size={18} /> {c.contact.discord}</a>
+          <a className="button secondary" href="https://www.youtube.com/@ElStrikew" target="_blank" rel="noreferrer"><FaYoutube size={19} /> YouTube · @ElStrikew</a>
         </div>
       </section>
 
