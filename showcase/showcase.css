@@ -1,5 +1,9 @@
 /* Strike Editor — project wall (replaces the interactive reel) + premium motion layer */
-.work-reel { display: none !important; }
+.work-reel,
+#trabajos > .section-head,
+#trabajos .featured-grid,
+#trabajos .project-secondary-grid { display: none !important; }
+#trabajos { padding-top: 0 !important; padding-bottom: 0 !important; }
 
 .sx-wall {
   --sx-ink: #eef2ff;

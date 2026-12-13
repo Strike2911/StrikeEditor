@@ -17,7 +17,8 @@
     { n: 'Megazote', c: 'megazote-roblox', v: 1, u: 'https://www.youtube.com/shorts/ZF2gdtDNE4w', es: 'Formato corto / YouTube', en: 'Short-form / YouTube' },
     { n: 'Maog', c: 'maog-terraria', v: 0, u: 'https://youtu.be/aZ5Z5jDBg2U', es: 'Gaming / Narrativa', en: 'Gaming / Storytelling' }
   ];
-  var ROWS = [[3, 0, 1, 6, 5, 2, 7, 4], [2, 7, 5, 4, 1, 3, 0, 6], [6, 1, 4, 3, 7, 0, 2, 5]];
+  var ROWS = [[1, 0, 1, 0, 1, 0, 1, 0], [0, 1, 0, 1, 0, 1, 0, 1], [1, 0, 1, 0, 1, 0, 1, 0]];
+  var SHOWN = 2; // only Sara Guzo (long-form) and Rabanito (short-form)
   var T = {
     es: { kicker: 'Selección en movimiento', t1: 'Muro de', t2: 'proyectos', hint: 'Pasa el cursor para ver el corte en vivo. Haz clic para abrirlo en grande.', hintT: 'Toca un proyecto para verlo en grande.', count: 'proyectos', short: 'Corto', long: 'Largo', yt: 'Ver en YouTube', close: 'Cerrar', open: 'Abrir ' },
     en: { kicker: 'Work in motion', t1: 'Project', t2: 'wall', hint: 'Hover to preview the cut live. Click to open it full size.', hintT: 'Tap a project to watch it full size.', count: 'projects', short: 'Short', long: 'Long', yt: 'Watch on YouTube', close: 'Close', open: 'Open ' }
@@ -53,10 +54,10 @@
     // only the first row's cards stay in the tab order; others are decorative repeats
     wall.innerHTML =
       '<div class="sx-head"><div><p class="sx-kicker">' + t.kicker + '</p><h3 class="sx-title" id="sx-title">' + t.t1 + '<span>' + t.t2 + '</span></h3></div>' +
-      '<div class="sx-side"><span class="sx-count"><i></i>' + String(P.length).padStart(2, '0') + ' ' + t.count + '</span><p class="sx-hint">' + (fine ? t.hint : t.hintT) + '</p></div></div>' +
+      '<div class="sx-side"><span class="sx-count"><i></i>' + String(SHOWN).padStart(2, '0') + ' ' + t.count + '</span><p class="sx-hint">' + (fine ? t.hint : t.hintT) + '</p></div></div>' +
       '<div class="sx-stage"><div class="sx-plane">' + rowsHTML.join('') + '</div></div>';
     [].forEach.call(wall.querySelectorAll('.sx-row'), function (r, k) {
-      if (k > 0) [].forEach.call(r.querySelectorAll('.sx-card'), function (c) { c.tabIndex = -1; c.setAttribute('aria-hidden', 'true'); });
+      var seen = {}; [].forEach.call(r.querySelectorAll('.sx-card'), function (c) { if (k > 0 || seen[c.dataset.i]) { c.tabIndex = -1; c.setAttribute('aria-hidden', 'true'); } seen[c.dataset.i] = 1; });
     });
     plane = wall.querySelector('.sx-plane');
     stage = wall.querySelector('.sx-stage');
