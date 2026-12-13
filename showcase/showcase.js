@@ -17,11 +17,10 @@
     { n: 'Megazote', c: 'megazote-roblox', v: 1, u: 'https://www.youtube.com/shorts/ZF2gdtDNE4w', es: 'Formato corto / YouTube', en: 'Short-form / YouTube' },
     { n: 'Maog', c: 'maog-terraria', v: 0, u: 'https://youtu.be/aZ5Z5jDBg2U', es: 'Gaming / Narrativa', en: 'Gaming / Storytelling' }
   ];
-  var ROWS = [[1, 0, 1, 0, 1, 0, 1, 0], [0, 1, 0, 1, 0, 1, 0, 1], [1, 0, 1, 0, 1, 0, 1, 0]];
-  var SHOWN = 2; // only Sara Guzo (long-form) and Rabanito (short-form)
+  var ROWS = [[3, 0, 1, 6, 5, 2, 7, 4], [2, 7, 5, 4, 1, 3, 0, 6], [6, 1, 4, 3, 7, 0, 2, 5]];
   var T = {
-    es: { kicker: 'Selección en movimiento', t1: 'Muro de', t2: 'proyectos', hint: 'Pasa el cursor para ver el corte en vivo. Haz clic para abrirlo en grande.', hintT: 'Toca un proyecto para verlo en grande.', count: 'proyectos', short: 'Corto', long: 'Largo', yt: 'Ver en YouTube', close: 'Cerrar', open: 'Abrir ' },
-    en: { kicker: 'Work in motion', t1: 'Project', t2: 'wall', hint: 'Hover to preview the cut live. Click to open it full size.', hintT: 'Tap a project to watch it full size.', count: 'projects', short: 'Short', long: 'Long', yt: 'Watch on YouTube', close: 'Close', open: 'Open ' }
+    es: { kicker: 'Selección en movimiento', t1: 'Muro de', t2: 'proyectos', hint: 'Pasa el cursor para ver el corte en vivo. Haz clic para abrirlo en grande.', hintT: 'Toca un proyecto para verlo en grande.', count: 'proyectos', short: 'Corto', long: 'Largo', yt: 'Ver en YouTube', close: 'Cerrar', open: 'Abrir ', fk: 'Formatos', ft1: 'Vertical', ft2: 'y horizontal', fl: 'Dos formatos, el mismo cuidado por el ritmo.', hz: 'Horizontal · Edición larga', vt: 'Vertical · Short', full: 'Ver completo' },
+    en: { kicker: 'Work in motion', t1: 'Project', t2: 'wall', hint: 'Hover to preview the cut live. Click to open it full size.', hintT: 'Tap a project to watch it full size.', count: 'projects', short: 'Short', long: 'Long', yt: 'Watch on YouTube', close: 'Close', open: 'Open ', fk: 'Formats', ft1: 'Vertical', ft2: 'and horizontal', fl: 'Two formats, the same care for pacing.', hz: 'Horizontal · Long-form', vt: 'Vertical · Short', full: 'Watch full' }
   };
   function lang() { try { return localStorage.getItem('strike-language') === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; } }
   var playSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
@@ -41,6 +40,25 @@
       '</button>';
   }
 
+
+  function fmtCard(i, kind) {
+    var p = P[i], t = T[L];
+    return '<article class="sx-fmt sx-fmt-' + kind + '" data-i="' + i + '">' +
+      '<div class="sx-fmt-media">' + (p.v ? '<span class="sx-blur" style="background-image:url(' + M + p.c + '-poster.webp)"></span>' : '') +
+      '<video src="' + M + (p.prev || p.c) + '.mp4" poster="' + M + p.c + '-poster.webp" muted loop playsinline preload="metadata" aria-hidden="true"></video></div>' +
+      '<div class="sx-fmt-shade"></div>' +
+      '<div class="sx-fmt-info"><span class="sx-fmt-tag">' + (kind === 'h' ? t.hz : t.vt) + '</span>' +
+      '<h4>' + p.n + '</h4><p>' + p[L] + '</p>' +
+      '<div class="sx-fmt-actions"><button type="button" class="sx-fmt-play" data-open="' + i + '"><span class="sx-play">' + playSvg + '</span>' + t.full + '</button>' +
+      (p.u ? '<a href="' + p.u + '" target="_blank" rel="noopener">YouTube ↗</a>' : '') + '</div></div></article>';
+  }
+  function formatsHTML() {
+    var t = T[L];
+    return '<div class="sx-formats"><div class="sx-fhead"><p class="sx-kicker">' + t.fk + '</p>' +
+      '<h3 class="sx-title">' + t.ft1 + '<span>' + t.ft2 + '</span></h3><p class="sx-hint">' + t.fl + '</p></div>' +
+      '<div class="sx-fgrid">' + fmtCard(1, 'h') + fmtCard(0, 'v') + '</div></div>';
+  }
+
   function build() {
     var t = T[L];
     wall = document.createElement('section');
@@ -54,8 +72,9 @@
     // only the first row's cards stay in the tab order; others are decorative repeats
     wall.innerHTML =
       '<div class="sx-head"><div><p class="sx-kicker">' + t.kicker + '</p><h3 class="sx-title" id="sx-title">' + t.t1 + '<span>' + t.t2 + '</span></h3></div>' +
-      '<div class="sx-side"><span class="sx-count"><i></i>' + String(SHOWN).padStart(2, '0') + ' ' + t.count + '</span><p class="sx-hint">' + (fine ? t.hint : t.hintT) + '</p></div></div>' +
-      '<div class="sx-stage"><div class="sx-plane">' + rowsHTML.join('') + '</div></div>';
+      '<div class="sx-side"><span class="sx-count"><i></i>' + String(P.length).padStart(2, '0') + ' ' + t.count + '</span><p class="sx-hint">' + (fine ? t.hint : t.hintT) + '</p></div></div>' +
+      '<div class="sx-stage"><div class="sx-plane">' + rowsHTML.join('') + '</div></div>' +
+      formatsHTML();
     [].forEach.call(wall.querySelectorAll('.sx-row'), function (r, k) {
       var seen = {}; [].forEach.call(r.querySelectorAll('.sx-card'), function (c) { if (k > 0 || seen[c.dataset.i]) { c.tabIndex = -1; c.setAttribute('aria-hidden', 'true'); } seen[c.dataset.i] = 1; });
     });
@@ -69,7 +88,7 @@
       r.el.addEventListener('pointerleave', function () { r.target = 1; });
     });
     wall.addEventListener('click', function (e) {
-      var c = e.target.closest('.sx-card'); if (c) openLB(+c.dataset.i);
+      var o = e.target.closest('[data-open]'); if (o) { openLB(+o.dataset.open); return; } var f = e.target.closest('.sx-fmt-media'); if (f) { openLB(+f.parentNode.dataset.i); return; } var c = e.target.closest('.sx-card'); if (c) openLB(+c.dataset.i);
     });
     if (fine) {
       wall.addEventListener('pointerover', function (e) { var c = e.target.closest('.sx-card'); if (c) preview(c, true); });
@@ -83,6 +102,10 @@
     wall.addEventListener('focusin', function (e) { var c = e.target.closest('.sx-card'); if (c) { var row = rows[0]; row.target = 0; } });
     wall.addEventListener('focusout', function () { rows[0].target = 1; });
     measure();
+    var vio = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) { var v = e.target; if (e.isIntersecting && !reduce) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else v.pause(); });
+    }, { threshold: .25 }) : null;
+    [].forEach.call(wall.querySelectorAll('.sx-fmt video'), function (v) { v.muted = true; if (vio) vio.observe(v); });
   }
 
   function measure() { rows.forEach(function (r) { var tr = r.el.firstChild; r.w = tr ? tr.getBoundingClientRect().width : 0; }); }
