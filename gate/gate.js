@@ -26,7 +26,7 @@
       '<header class="sg-head"><span class="sg-logo"><i></i>Strike Editor</span><span class="sg-meta" lang="en">Video editor · Motion design</span></header>' +
       '<section class="sg-hero">' +
         '<p class="sg-kicker"><span></span>Portafolio · Portfolio<span></span></p>' +
-        '<h1 id="sg-title" aria-label="Strike">STRIKE<b>.</b></h1>' +
+        '<h1 id="sg-title" aria-label="Strike">STRIKE</h1>' +
         '<p class="sg-cap"><span lang="es">Elige tu idioma para entrar.</span><span lang="en">Choose your language to enter.</span></p>' +
         '<div class="sg-choices">' +
           '<button type="button" class="sg-go" data-lang="es" lang="es" data-last="Última vez"><span class="sg-go-t"><small>ES</small>Español</span><span class="sg-go-c">' + arrow + '</span></button>' +
