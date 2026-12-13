@@ -53,7 +53,7 @@
     // only the first row's cards stay in the tab order; others are decorative repeats
     wall.innerHTML =
       '<div class="sx-head"><div><p class="sx-kicker">' + t.kicker + '</p><h3 class="sx-title" id="sx-title">' + t.t1 + '<span>' + t.t2 + '</span></h3></div>' +
-      '<div class="sx-side"><span class="sx-count"><i></i>' + String(P.length).padStart(2, '0') + ' ' + t.count + '</span><p class="sx-hint">' + t.hint + '</p></div></div>' +
+      '<div class="sx-side"><span class="sx-count"><i></i>' + String(P.length).padStart(2, '0') + ' ' + t.count + '</span><p class="sx-hint">' + (fine ? t.hint : t.hintT) + '</p></div></div>' +
       '<div class="sx-stage"><div class="sx-plane">' + rowsHTML.join('') + '</div></div>';
     [].forEach.call(wall.querySelectorAll('.sx-row'), function (r, k) {
       if (k > 0) [].forEach.call(r.querySelectorAll('.sx-card'), function (c) { c.tabIndex = -1; c.setAttribute('aria-hidden', 'true'); });
