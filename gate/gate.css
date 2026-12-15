@@ -68,7 +68,7 @@ html.gate-pending .language-gate { opacity: 0 !important; pointer-events: none !
 #sgate .sg-kicker span { width: calc(34 * var(--u)); min-width: 18px; height: 1px; background: currentColor; opacity: .7; }
 #sgate .sg-kicker span:last-child { display: block; }
 #sgate h1 {
-  margin: 0; font-family: "Anton", "Antonio", "Arial Narrow", Impact, sans-serif; font-weight: 400;
+  margin: 0; font-family: "Inter Tight", "Inter", Arial, sans-serif; font-weight: 700; letter-spacing: -.06em !important;
   font-size: calc(190 * var(--u)); line-height: .9; letter-spacing: -.005em; white-space: nowrap;
   background: linear-gradient(180deg, #ffffff 0%, #eef2ff 55%, #b9c8ff 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
