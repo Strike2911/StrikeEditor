@@ -221,7 +221,7 @@
     vel += (dy / Math.max(dt, .001) - vel) * Math.min(1, dt * 6);
     document.documentElement.classList.toggle('sx-scrolled', scrollY > 40);
 
-    if (wall && wall.isConnected) {
+    if (wall && wall.isConnected && !document.documentElement.classList.contains('gate-pending')) {
       var r = wall.getBoundingClientRect();
       if (r.bottom > -200 && r.top < innerHeight + 200) {
         var p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
@@ -231,7 +231,7 @@
         var rx = 34 - 20 * e + mouse.y * -4, rz = -9 + 4 * e, sc = .86 + .14 * e, ry = mouse.x * 5;
         plane.style.transform = 'translate(-50%,-50%) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
         var boost = Math.min(6, Math.abs(vel) / 220);
-        if (mbNode && !reduce) { var mb = Math.min(16, boost * 3.5); mbNode.setAttribute('stdDeviation', mb.toFixed(2) + ' 0'); plane.style.filter = mb > .3 ? 'url(#sx-mb)' : ''; }
+        if (mbNode && !reduce) { var mb = Math.min(16, boost * 3.5); if (Math.abs(mb - (wall._mb || 0)) > .25 || (mb > .3) !== ((wall._mb || 0) > .3)) { wall._mb = mb; mbNode.setAttribute('stdDeviation', mb.toFixed(2) + ' 0'); plane.style.filter = mb > .3 ? 'url(#sx-mb)' : ''; } }
         var sdir = vel < -30 ? -1 : 1;
         rows.forEach(function (row, k) {
           row.speed += (row.target - row.speed) * Math.min(1, dt * 3);
@@ -249,7 +249,8 @@
 
   function boot() {
     place(); enhance();
-    var mo = new MutationObserver(function () { place(); enhance(); });
+    var pend = false;
+    var mo = new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; place(); enhance(); }); });
     mo.observe(document.body, { childList: true, subtree: true });
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.language-switch')) setTimeout(place, 60); });
     addEventListener('resize', measure);

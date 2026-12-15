@@ -3,11 +3,13 @@
 (function () {
   'use strict';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LOW = (navigator.hardwareConcurrency || 8) <= 4 || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  var FRAME = 1000 / (LOW ? 24 : 30);
   var cv = document.createElement('canvas');
   cv.className = 'gx-bg';
   cv.setAttribute('aria-hidden', 'true');
   var gl = null;
-  try { gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power' }); } catch (e) {}
+  try { gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'low-power', desynchronized: true }); } catch (e) {}
 
   function mount() { document.body.insertBefore(cv, document.body.firstChild); }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
@@ -24,7 +26,7 @@
     'float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }',
     'float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);',
     '  return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }',
-    'float fbm(vec2 p){ float s=0.0, a=0.5; for(int i=0;i<4;i++){ s+=a*n(p); p=p*2.02+vec2(3.1,7.7); a*=0.5; } return s; }',
+    'float fbm(vec2 p){ float s=0.0, a=0.5; for(int i=0;i<3;i++){ s+=a*n(p); p=p*2.02+vec2(3.1,7.7); a*=0.5; } return s*1.14; }',
     'float ball(vec2 p, vec2 c, float r){ vec2 d=p-c; return r*r/(dot(d,d)+0.0008); }',
     'void main(){',
     '  vec2 uv = gl_FragCoord.xy/uRes;',
@@ -51,7 +53,7 @@
     '  vec3 cA = vec3(0.17,0.29,0.98), cB = vec3(0.55,0.66,1.0), cC = vec3(0.78,0.90,1.0), cD = vec3(0.62,0.52,1.0), cE = vec3(0.45,0.92,0.95);',
     '  vec3 fill = mix(cA, cB, smoothstep(0.25,0.55,hue));',
     '  fill = mix(fill, cC, smoothstep(0.55,0.8,hue));',
-    '  vec3 rimc = mix(cD, cE, smoothstep(0.3,0.7,fbm(q*3.0-t)));',
+    '  vec3 rimc = mix(cD, cE, smoothstep(0.3,0.7,n(q*3.0-t)));',
     '  vec3 base = vec3(0.078,0.086,0.114);',
     '  vec3 col = base;',
     '  col += cA*halo*0.12;',
@@ -78,7 +80,7 @@
 
   var S = { mx: .5, my: .5, tx: .5, ty: .5, on: 0, ton: 0, sc: 0, light: 0, tl: 0, t: Math.random() * 100 };
   function resize() {
-    var scale = Math.min(window.devicePixelRatio || 1, 1.5) * .45;
+    var scale = LOW ? .28 : .36;
     cv.width = Math.max(2, Math.round(innerWidth * scale)); cv.height = Math.max(2, Math.round(innerHeight * scale));
     gl.viewport(0, 0, cv.width, cv.height);
     gl.uniform2f(U.uRes, cv.width, cv.height);
@@ -99,16 +101,18 @@
     gl.uniform2f(U.uMouse, S.mx, S.my); gl.uniform1f(U.uMouseOn, S.on);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  var last = performance.now();
+  var last = performance.now(), acc = 0;
   function loop(now) {
-    var dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (!document.hidden) {
+    requestAnimationFrame(loop);
+    var el = now - last;
+    if (el < FRAME - 1) return;           // the backdrop is soft and slow: 24-30 fps is plenty
+    var dt = Math.min(.08, el / 1000); last = now;
+    if (!document.hidden && !document.documentElement.classList.contains('gate-pending')) {
       S.t += dt;
       S.mx += (S.tx - S.mx) * Math.min(1, dt * 2.5); S.my += (S.ty - S.my) * Math.min(1, dt * 2.5);
       S.on += (S.ton - S.on) * Math.min(1, dt * 2);
       draw();
     }
-    requestAnimationFrame(loop);
   }
   resize();
   if (reduce) draw(); else requestAnimationFrame(loop);

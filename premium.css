@@ -54,7 +54,8 @@ html:is([data-theme],:not([data-theme])) .section h2 { font-size: clamp(3rem, 6.
 html:is([data-theme],:not([data-theme])) .contact h2 { font-size: clamp(3rem, 7vw, 7rem); }
 html:is([data-theme],:not([data-theme])) .hero h1 { font-size: clamp(3.2rem, 5.8vw, 6.6rem); line-height: .94; }
 html:is([data-theme],:not([data-theme])) .hero h1 .kinetic-letter { color: var(--ink); }
-html:is([data-theme],:not([data-theme])) .hero h1 .title-line.accent .kinetic-letter { background: var(--gx-accent) fixed; -webkit-background-clip: text; background-clip: text; color: transparent; }
+html:is([data-theme],:not([data-theme])) .hero h1 .title-line.accent .kinetic-letter { color: #a3b4ff; }
+html:is([data-theme],:not([data-theme])) .hero h1 .title-line.accent .kinetic-word:nth-child(2) .kinetic-letter { color: #b8a8ff; }
 html:is([data-theme],:not([data-theme])) .title-line.accent > i { background: none; color: inherit; }
 html:is([data-theme],:not([data-theme])) .kicker { font: 600 .7rem "Inter", Arial, sans-serif; letter-spacing: .16em; color: #8fb2ff; }
 html[data-theme=light] .kicker { color: #2a5bff; }
@@ -230,7 +231,7 @@ html:is([data-theme],:not([data-theme])) .section h2 { font-size: clamp(3.2rem, 
 html:is([data-theme],:not([data-theme])) .contact h2 { font-size: clamp(3.4rem, 8vw, 8.2rem); }
 html:is([data-theme],:not([data-theme])) .hero h1 { font-size: clamp(3.4rem, 7.4vw, 8.4rem); line-height: .9; max-width: 100%; }
 html:is([data-theme],:not([data-theme])) .hero h1 .title-line { overflow: visible; padding: .06em 0 0; white-space: nowrap; }
-html:is([data-theme],:not([data-theme])) .hero h1 .title-line.accent .kinetic-letter { filter: drop-shadow(0 0 22px #7c9dff66); }
+html:is([data-theme],:not([data-theme])) .hero h1 .title-line.accent { text-shadow: 0 0 28px #7c9dff66; }
 html:is([data-theme],:not([data-theme])) .sx-title { color: var(--ink); background: none; -webkit-background-clip: initial; background-clip: initial; }
 html:is([data-theme],:not([data-theme])) .sx-title span { filter: drop-shadow(0 0 24px #7c9dff59); }
 
@@ -257,8 +258,8 @@ html:is([data-theme],:not([data-theme])) .tier-card > strong { font-stretch: 80%
 html:is([data-theme],:not([data-theme])) .tier-card > b, html:is([data-theme],:not([data-theme])) .price-number { font-stretch: 78%; font-weight: 800; letter-spacing: -.01em; }
 
 /* film grain over everything */
-.gx-grain { position: fixed; inset: -100px; z-index: 9000; pointer-events: none; opacity: .085; mix-blend-mode: overlay; background-size: 220px 220px; animation: gxGrain .8s steps(5) infinite; }
-html[data-theme=light] .gx-grain { opacity: .12; mix-blend-mode: multiply; filter: contrast(.6) brightness(1.4); }
+.gx-grain { position: fixed; inset: -100px; z-index: 9000; pointer-events: none; opacity: .35; background-size: 220px 220px; animation: gxGrain .8s steps(5) infinite; will-change: transform; contain: strict; }
+html[data-theme=light] .gx-grain { opacity: .28; }
 @keyframes gxGrain { 0%{transform:translate(0,0)} 20%{transform:translate(-37px,22px)} 40%{transform:translate(28px,-41px)} 60%{transform:translate(-14px,-19px)} 80%{transform:translate(45px,33px)} 100%{transform:translate(0,0)} }
 
 /* gaussian reveal for headings lives in showcase.css */
@@ -294,3 +295,26 @@ html[data-theme=light] .gx-mrow:nth-child(3) span { color: #1497a8; text-shadow:
   .hero h1 .title-line { animation: none; }
   html.sx-js .section h2.sx-pre, html.sx-js .sx-rise { filter: none; transform: none; opacity: 1; }
 }
+
+/* ---------- performance: the backdrop is already soft, so big panels use a tinted fill instead of a live
+   backdrop blur (which would be recomputed every frame over the animated canvas). Small UI keeps real blur. ---------- */
+html:is([data-theme],:not([data-theme])) .tier-card, html:is([data-theme],:not([data-theme])) .format-switch button, html:is([data-theme],:not([data-theme])) .calculator, html:is([data-theme],:not([data-theme])) .collab-card, html:is([data-theme],:not([data-theme])) .process-console, html:is([data-theme],:not([data-theme])) .cat-card, html:is([data-theme],:not([data-theme])) .toolbelt, html:is([data-theme],:not([data-theme])) .contact, html:is([data-theme],:not([data-theme])) .priority-check {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: linear-gradient(180deg, #ffffff12, #ffffff05), #1a1d28e6;
+}
+html[data-theme=light] .tier-card, html[data-theme=light] .format-switch button:not(.active), html[data-theme=light] .calculator, html[data-theme=light] .collab-card,
+html[data-theme=light] .cat-card, html[data-theme=light] .toolbelt, html[data-theme=light] .priority-check { background: linear-gradient(180deg, #ffffffeb, #ffffffd1); }
+html:is([data-theme],:not([data-theme])) .tier-card.active { background: linear-gradient(180deg, #ffffff1f, #ffffff08), #20263ae6; }
+html:is([data-theme],:not([data-theme])) .tier-card:nth-child(4) { background: radial-gradient(120% 70% at 100% 0%, #3fa6ff40, transparent 60%), radial-gradient(90% 60% at 0% 100%, #2a5bff33, transparent 60%), #1a1d28e6; }
+html:is([data-theme],:not([data-theme])) .nav, html:is([data-theme],:not([data-theme])) .identity-card { -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+html:is([data-theme],:not([data-theme])) .button.secondary { -webkit-backdrop-filter: none; backdrop-filter: none; background: #ffffff14; }
+.gx-bg { image-rendering: auto; transform: translateZ(0); }
+html:is([data-theme],:not([data-theme])) .section, html:is([data-theme],:not([data-theme])) .sx-wall, html:is([data-theme],:not([data-theme])) .contact { content-visibility: visible; }
+
+html[data-theme=light] .tier-card.active { background: linear-gradient(180deg, #ffffff, #eef3ff); border-color: #2a5bff80; box-shadow: 0 0 0 1px #2a5bff40, 0 30px 70px -35px #2a5bff99; }
+html[data-theme=light] .tier-card:nth-child(4) { background: radial-gradient(120% 70% at 100% 0%, #7fd4ff59, transparent 60%), radial-gradient(90% 60% at 0% 100%, #2a5bff26, transparent 60%), linear-gradient(180deg, #ffffff, #f2f6ff); border-color: #2a9bff66; }
+html[data-theme=light] .tier-card:nth-child(4) > strong { background: linear-gradient(95deg, #1238c9, #2a5bff 50%, #1497a8); -webkit-background-clip: text; background-clip: text; }
+html[data-theme=light] .tier-card.active .tier-radio { background: #0a1024; color: #fff; }
+html[data-theme=light] .hero h1 .title-line.accent .kinetic-letter { color: #2a4fd6; }
+html[data-theme=light] .hero h1 .title-line.accent .kinetic-word:nth-child(2) .kinetic-letter { color: #5b3fd9; }
+html[data-theme=light] .hero h1 .title-line.accent { text-shadow: none; }

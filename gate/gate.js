@@ -339,11 +339,11 @@
 
   function resizeGL() {
     if (!G.gl) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, G.mobile ? 1.5 : 1.75);
+    var dpr = Math.min(window.devicePixelRatio || 1, G.mobile ? 1.25 : 1.4);
     var w = innerWidth, h = innerHeight;
     G.cv.width = Math.round(w * dpr); G.cv.height = Math.round(h * dpr);
     G.gl.viewport(0, 0, G.cv.width, G.cv.height);
-    G.bloom.width = Math.max(1, Math.round(w / 4)); G.bloom.height = Math.max(1, Math.round(h / 4));
+    G.bloom.width = Math.max(1, Math.round(w / 6)); G.bloom.height = Math.max(1, Math.round(h / 6));
     G.aspect = w / h;
   }
 
@@ -507,9 +507,10 @@
       gl.drawArrays(gl.POINTS, 0, G.count);
       // cheap bloom: downsample + blur, screen-blended on top
       var b = G.bctx;
-      if (b) {
+      G.fc = (G.fc || 0) + 1;
+      if (b && G.fc % 2 === 0) {
         b.globalCompositeOperation = 'copy';
-        if (G.canFilter) b.filter = 'blur(3px) brightness(1.25)';
+        if (G.canFilter) b.filter = 'blur(2px) brightness(1.25)';
         b.drawImage(G.cv, 0, 0, G.bloom.width, G.bloom.height);
         if (G.canFilter) b.filter = 'none';
       }

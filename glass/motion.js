@@ -27,7 +27,7 @@
   function grain() {
     var c = document.createElement('canvas'); c.width = c.height = 220;
     var x = c.getContext('2d'), d = x.createImageData(220, 220);
-    for (var i = 0; i < d.data.length; i += 4) { var v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    for (var i = 0; i < d.data.length; i += 4) { var v = Math.random(); var c = v > .5 ? 255 : 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = c; d.data[i + 3] = Math.abs(v - .5) * 2 * 120; }
     x.putImageData(d, 0, 0);
     var el = document.createElement('div'); el.className = 'gx-grain'; el.setAttribute('aria-hidden', 'true');
     el.style.backgroundImage = 'url(' + c.toDataURL() + ')';
@@ -99,7 +99,7 @@
     es: [['Edición', 'Motion', 'Narrativa', 'Retención', 'Diseño sonoro', 'Color'], ['Shorts', 'Long-form', 'Gaming', 'Streamers', 'Coleccionismo'], ['Rabanito', 'Sara Guzo', 'Poke Elle', 'Nini', 'Maog', 'Megazote', 'Rykozio', 'GuzoCollects']],
     en: [['Editing', 'Motion', 'Storytelling', 'Retention', 'Sound design', 'Color'], ['Shorts', 'Long-form', 'Gaming', 'Streamers', 'Collectibles'], ['Rabanito', 'Sara Guzo', 'Poke Elle', 'Nini', 'Maog', 'Megazote', 'Rykozio', 'GuzoCollects']]
   };
-  var mq = null, mqLang = null, rows = [], mf = null;
+  var mq = null, mqLang = null, rows = [], mf = null, mbLast = -1;
   function buildMarquee() {
     var L = lang();
     var html = W[L].map(function (words) {
@@ -111,7 +111,7 @@
     el.className = 'gx-marquee'; el.setAttribute('role', 'presentation');
     el.innerHTML = html;
     if (!mf) mf = filter(0, 0);
-    el.style.filter = 'url(#' + mf.id + ')';
+    mbLast = -1;
     mqLang = L;
     return el;
   }
@@ -143,7 +143,11 @@
           if (row.w) { while (row.x <= -row.w) row.x += row.w; while (row.x > 0) row.x -= row.w; }
           row.el.style.transform = 'translate3d(' + row.x.toFixed(1) + 'px,0,0)';
         });
-        if (mf) mf.set(reduce ? 0 : Math.min(26, boost * 3.2), 0);
+        var mb = reduce ? 0 : Math.min(26, boost * 3.2);
+        if (Math.abs(mb - mbLast) > .25 || (mb < .3) !== (mbLast < .3)) {
+          mbLast = mb; mf.set(mb, 0);
+          mq.style.filter = mb < .3 ? '' : 'url(#' + mf.id + ')';   // no filter at rest: text stays sharp and cheap
+        }
       }
     }
     requestAnimationFrame(loop);
@@ -152,7 +156,8 @@
   function boot() {
     grain();
     placeMarquee(); watchAccents(); watchPrice();
-    new MutationObserver(function () { placeMarquee(); watchAccents(); watchPrice(); }).observe(document.body, { childList: true, subtree: true });
+    var pend = false;
+    new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; placeMarquee(); watchAccents(); watchPrice(); }); }).observe(document.body, { childList: true, subtree: true });
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.language-switch')) setTimeout(placeMarquee, 80); });
     addEventListener('resize', function () { rows.forEach(function (r) { r.w = 0; }); });
     requestAnimationFrame(loop);
