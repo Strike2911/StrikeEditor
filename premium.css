@@ -1,19 +1,19 @@
 /* Strike Editor — glass system (Inter Tight + Inter, frosted panels, gradient titles, WebGL backdrop) */
-@font-face { font-family: "Inter Tight"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/StrikeEditor/glass/fonts/inter-tight-latin-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: "Inter Tight"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/StrikeEditor/glass/fonts/inter-tight-latin-ext-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Archivo"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%; src: url(/StrikeEditor/glass/fonts/archivo-latin-standard-normal.woff2) format("woff2-variations"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Archivo"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%; src: url(/StrikeEditor/glass/fonts/archivo-latin-ext-standard-normal.woff2) format("woff2-variations"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 @font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/StrikeEditor/glass/fonts/inter-latin-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/StrikeEditor/glass/fonts/inter-latin-ext-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 
 /* ---------- tokens ---------- */
 :root {
-  --ink: #f2f5ff; --muted: #9aa6c4; --line: #ffffff1a; --blue: #5b8cff; --paper: #03050c; --panel-dark: #03050c;
-  --gx-glass: linear-gradient(180deg, #ffffff0d, #ffffff03), #070a1899;
-  --gx-glass-strong: linear-gradient(180deg, #ffffff1a, #ffffff06), #0a1028b3;
+  --ink: #f3f5fb; --muted: #b7bfd2; --line: #ffffff1f; --blue: #7c9dff; --paper: #14161d; --panel-dark: #14161d;
+  --gx-glass: linear-gradient(180deg, #ffffff12, #ffffff05), #191c26b8;
+  --gx-glass-strong: linear-gradient(180deg, #ffffff1f, #ffffff08), #1d2234cc;
   --gx-border: #ffffff1f; --gx-hi: inset 0 1px 0 #ffffff26;
   --gx-shadow: 0 30px 80px -40px #000000e6;
   --gx-blur: blur(28px) saturate(160%);
   --gx-title: linear-gradient(180deg, #ffffff 0%, #dfe8ff 60%, #a9c2ff 100%);
-  --gx-accent: linear-gradient(95deg, #2f62ff 0%, #4f8dff 35%, #6fd6ff 75%, #c9f6ff 100%);
+  --gx-accent: linear-gradient(95deg, #6f93ff 0%, #93a9ff 35%, #b49cff 62%, #7fe0ea 100%);
   --gx-word: linear-gradient(95deg, #0b1d55 0%, #1d45c4 40%, #3fa6ff 75%, #7fe3ff 100%);
   --gx-btn: #f4f7ff; --gx-btn-ink: #070b1c;
   --radius: 24px;
@@ -34,7 +34,7 @@ html[data-theme=light] {
 
 /* ---------- canvas backdrop ---------- */
 .gx-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
-html, body { background: #000; }
+html, body { background: #14161d; }
 html[data-theme=light], html[data-theme=light] body { background: #eef1f8; }
 html.gx-nogl body { background: radial-gradient(90% 70% at 80% 100%, #1d4fd6 0%, #071233 45%, #000 75%) fixed; }
 html:is([data-theme],:not([data-theme])) .site-shell { background: transparent !important; position: relative; z-index: 1; }
@@ -45,7 +45,7 @@ html:is([data-theme],:not([data-theme])) body, html:is([data-theme],:not([data-t
 body { -webkit-font-smoothing: antialiased; font-feature-settings: "ss01", "cv11"; }
 ::selection { background: #4f8dff; color: #fff; }
 html:is([data-theme],:not([data-theme])) .hero h1, html:is([data-theme],:not([data-theme])) .section h2, html:is([data-theme],:not([data-theme])) .contact h2, html:is([data-theme],:not([data-theme])) .sx-title {
-  font-family: "Inter Tight", "Inter", Arial, sans-serif; font-weight: 650; text-transform: none;
+  font-family: "Archivo", "Inter", Arial, sans-serif; font-weight: 650; text-transform: none;
   letter-spacing: -.055em; line-height: .96;
 }
 html:is([data-theme],:not([data-theme])) .section h2, html:is([data-theme],:not([data-theme])) .contact h2 { background: var(--gx-title); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .06em; }
@@ -61,19 +61,6 @@ html[data-theme=light] .kicker { color: #2a5bff; }
 html:is([data-theme],:not([data-theme])) .kicker:before { height: 1px; width: 36px; background: linear-gradient(90deg, currentColor, transparent); }
 html:is([data-theme],:not([data-theme])) .section-lead, html:is([data-theme],:not([data-theme])) .hero-intro, html:is([data-theme],:not([data-theme])) .contact > p:not(.kicker) { color: var(--muted); line-height: 1.65; }
 html:is([data-theme],:not([data-theme])) .section:before { content: none; }
-
-/* giant background words, like the reference "Pricing": tucked under the section title so the glass cards overlap them */
-html:is([data-theme],:not([data-theme])) .section-head { position: relative; isolation: auto; }
-html:is([data-theme],:not([data-theme])) .section { position: relative; isolation: isolate; }
-html:is([data-theme],:not([data-theme])) #proceso .section-head:after, html:is([data-theme],:not([data-theme])) #precios .section-head:after, html:is([data-theme],:not([data-theme])) .section[data-label=REFERENCIAS] .section-head:after, html:is([data-theme],:not([data-theme])) .section[data-label=REFERENCES] .section-head:after {
-  position: absolute; z-index: -1; right: -2vw; bottom: -.5em; pointer-events: none;
-  font: 750 clamp(7rem, 16vw, 18rem)/.8 "Inter Tight", Arial, sans-serif; letter-spacing: -.07em; white-space: nowrap;
-  background: var(--gx-word); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .6;
-}
-html:is([data-theme],:not([data-theme])) #proceso .section-head:after { content: "Proceso"; } html[lang=en] #proceso .section-head:after { content: "Process"; }
-html:is([data-theme],:not([data-theme])) #precios .section-head:after { content: "Precios"; } html[lang=en] #precios .section-head:after { content: "Pricing"; }
-html:is([data-theme],:not([data-theme])) .section[data-label=REFERENCIAS] .section-head:after { content: "Clientes"; } html:is([data-theme],:not([data-theme])) .section[data-label=REFERENCES] .section-head:after { content: "Clients"; }
-html:is([data-theme],:not([data-theme])) .section-head > * { position: relative; z-index: 1; }
 
 /* ---------- glass panels ---------- */
 html:is([data-theme],:not([data-theme])) .tier-card, html:is([data-theme],:not([data-theme])) .format-switch button, html:is([data-theme],:not([data-theme])) .calculator, html:is([data-theme],:not([data-theme])) .collab-card, html:is([data-theme],:not([data-theme])) .process-console, html:is([data-theme],:not([data-theme])) .cat-card, html:is([data-theme],:not([data-theme])) .toolbelt, html:is([data-theme],:not([data-theme])) .contact, html:is([data-theme],:not([data-theme])) .identity-card, html:is([data-theme],:not([data-theme])) .priority-check {
@@ -136,8 +123,8 @@ html:is([data-theme],:not([data-theme])) .tier-card.active {
   box-shadow: var(--gx-hi), 0 0 0 1px #8fb2ff40, 0 40px 90px -35px #2a5bffcc;
 }
 html:is([data-theme],:not([data-theme])) .tier-card > small { font-size: .78rem; color: var(--muted); letter-spacing: 0; text-transform: none; font-family: "Inter", sans-serif; font-weight: 500; }
-html:is([data-theme],:not([data-theme])) .tier-card > strong { font: 650 1.85rem/1.05 "Inter Tight", sans-serif; letter-spacing: -.04em; text-transform: none; margin-top: .3rem; display: block; }
-html:is([data-theme],:not([data-theme])) .tier-card > b { font: 650 2.5rem/1 "Inter Tight", sans-serif; letter-spacing: -.05em; margin-top: 1.4rem; display: block; }
+html:is([data-theme],:not([data-theme])) .tier-card > strong { font: 650 1.85rem/1.05 "Archivo", sans-serif; letter-spacing: -.04em; text-transform: none; margin-top: .3rem; display: block; }
+html:is([data-theme],:not([data-theme])) .tier-card > b { font: 650 2.5rem/1 "Archivo", sans-serif; letter-spacing: -.05em; margin-top: 1.4rem; display: block; }
 html:is([data-theme],:not([data-theme])) .tier-card > b i { font: 500 .85rem "Inter", sans-serif; letter-spacing: 0; color: var(--muted); font-style: normal; }
 html:is([data-theme],:not([data-theme])) .tier-card ul { border-top: 1px solid var(--line); margin-top: 1.4rem; padding-top: 1.2rem; gap: .75rem; font-size: .86rem; color: var(--ink); opacity: .9; }
 html:is([data-theme],:not([data-theme])) .tier-card li { display: flex; align-items: center; gap: .6rem; }
@@ -173,7 +160,7 @@ html:is([data-theme],:not([data-theme])) .price-panel {
   border-left: 1px solid var(--gx-border); color: #fff;
 }
 html:is([data-theme],:not([data-theme])) .price-panel .button { background: #f4f7ff; color: #070b1c; }
-html:is([data-theme],:not([data-theme])) .price-number { font-family: "Inter Tight", sans-serif; font-weight: 650; letter-spacing: -.06em; }
+html:is([data-theme],:not([data-theme])) .price-number { font-family: "Archivo", sans-serif; font-weight: 650; letter-spacing: -.06em; }
 html:is([data-theme],:not([data-theme])) .source-note { color: var(--muted); }
 html:is([data-theme],:not([data-theme])) .cat-card { border-radius: 24px; transform: none; padding: .8rem; }
 html:is([data-theme],:not([data-theme])) .cat-card img { border-radius: 16px; }
@@ -214,7 +201,6 @@ html:is([data-theme],:not([data-theme])) .sx-fmt, html:is([data-theme],:not([dat
 @media (max-width: 640px) {
   html:is([data-theme],:not([data-theme])) .tier-grid { grid-template-columns: 1fr; }
   html:is([data-theme],:not([data-theme])) .tier-card.active { transform: none; }
-  html:is([data-theme],:not([data-theme])) .section-head:after { font-size: 30vw !important; bottom: -.35em !important; opacity: .45 !important; }
   html:is([data-theme],:not([data-theme])) .section h2 { font-size: clamp(2.5rem, 12vw, 3.6rem); }
   html:is([data-theme],:not([data-theme])) .contact h2 { font-size: clamp(2.5rem, 12vw, 3.8rem); }
 }
@@ -225,3 +211,86 @@ html[data-theme=light] .process-console { background: linear-gradient(180deg, #f
 html[data-theme=light] .sx-wall { background: linear-gradient(180deg, #eef1f800 0%, #070b1ceb 12%, #070b1ceb 88%, #eef1f800 100%) !important; }
 html[data-theme=light] .contact .button:not(.secondary) { background: #f4f7ff; color: #070b1c; }
 html[data-theme=light] .contact .kicker { color: #9fc0ff; }
+
+/* =====================================================================
+   v4 — "Wrapped" finish: condensed display type, extended captions,
+   film grain, glow, gaussian / motion-blur reveals, legible text
+   ===================================================================== */
+html:is([data-theme],:not([data-theme])) .hero h1, html:is([data-theme],:not([data-theme])) .section h2, html:is([data-theme],:not([data-theme])) .contact h2, html:is([data-theme],:not([data-theme])) .sx-title {
+  font-family: "Archivo", "Inter", Arial, sans-serif; font-stretch: 72%; font-weight: 800;
+  text-transform: uppercase; letter-spacing: -.012em; line-height: .9;
+}
+/* solid, readable first line; iridescent glowing accent line */
+html:is([data-theme],:not([data-theme])) .section h2, html:is([data-theme],:not([data-theme])) .contact h2 { background: none; -webkit-background-clip: initial; background-clip: initial; color: var(--ink); padding: .08em 0 .04em; }
+html:is([data-theme],:not([data-theme])) .section h2 em, html:is([data-theme],:not([data-theme])) .contact h2 em {
+  display: inline-block; background: var(--gx-accent); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 26px #7c9dff59); padding: .04em .04em .02em 0;
+}
+html:is([data-theme],:not([data-theme])) .section h2 { font-size: clamp(3.2rem, 7vw, 7.2rem); }
+html:is([data-theme],:not([data-theme])) .contact h2 { font-size: clamp(3.4rem, 8vw, 8.2rem); }
+html:is([data-theme],:not([data-theme])) .hero h1 { font-size: clamp(3.4rem, 7.4vw, 8.4rem); line-height: .9; max-width: 100%; }
+html:is([data-theme],:not([data-theme])) .hero h1 .title-line { overflow: visible; padding: .06em 0 0; white-space: nowrap; }
+html:is([data-theme],:not([data-theme])) .hero h1 .title-line.accent .kinetic-letter { filter: drop-shadow(0 0 22px #7c9dff66); }
+html:is([data-theme],:not([data-theme])) .sx-title { color: var(--ink); background: none; -webkit-background-clip: initial; background-clip: initial; }
+html:is([data-theme],:not([data-theme])) .sx-title span { filter: drop-shadow(0 0 24px #7c9dff59); }
+
+/* extended captions ("This year, you spent" style) */
+html:is([data-theme],:not([data-theme])) .kicker, html:is([data-theme],:not([data-theme])) .sx-kicker {
+  font: 700 .95rem/1.2 "Archivo", Arial, sans-serif; font-stretch: 118%; letter-spacing: -.02em; text-transform: none;
+  color: #c3d0ff; flex-wrap: wrap; white-space: normal; text-shadow: 0 1px 12px #0009;
+}
+html[data-theme=light] .kicker, html[data-theme=light] .sx-kicker { color: #2a4fd6; }
+html:is([data-theme],:not([data-theme])) .kicker:before, html:is([data-theme],:not([data-theme])) .sx-kicker::before { width: 22px; }
+html:is([data-theme],:not([data-theme])) .nav-links { font: 700 .8rem "Archivo", Arial, sans-serif; font-stretch: 112%; letter-spacing: 0; text-transform: none; }
+html:is([data-theme],:not([data-theme])) .button { font-family: "Archivo", Arial, sans-serif; font-stretch: 108%; font-weight: 700; letter-spacing: -.01em; }
+
+/* body copy: bigger and brighter so it reads without effort */
+html:is([data-theme],:not([data-theme])) .section-lead, html:is([data-theme],:not([data-theme])) .hero-intro, html:is([data-theme],:not([data-theme])) .contact > p:not(.kicker), html:is([data-theme],:not([data-theme])) .sx-hint { font-size: 1.06rem; line-height: 1.65; color: var(--muted); }
+html:is([data-theme],:not([data-theme])) .collab-card > p { font-size: 1.12rem; }
+html:is([data-theme],:not([data-theme])) .context-ledger small, html:is([data-theme],:not([data-theme])) .context-ledger em, html:is([data-theme],:not([data-theme])) .collab-top span, html:is([data-theme],:not([data-theme])) .range-scale span, html:is([data-theme],:not([data-theme])) .price-eyebrow, html:is([data-theme],:not([data-theme])) .source-note,
+html:is([data-theme],:not([data-theme])) .process-console small, html:is([data-theme],:not([data-theme])) .media-time, html:is([data-theme],:not([data-theme])) .sx-tag, html:is([data-theme],:not([data-theme])) .sx-count, html:is([data-theme],:not([data-theme])) .tier-card > small {
+  font-family: "Archivo", Arial, sans-serif !important; font-stretch: 110%; font-weight: 600; font-size: .74rem !important;
+  letter-spacing: .02em !important; color: var(--muted);
+}
+html:is([data-theme],:not([data-theme])) .context-ledger b, html:is([data-theme],:not([data-theme])) .context-ledger strong { font-family: "Archivo", sans-serif; font-stretch: 80%; font-weight: 800; font-size: 1.5rem; letter-spacing: 0; }
+html:is([data-theme],:not([data-theme])) .tier-card > strong { font-stretch: 80%; font-weight: 800; text-transform: uppercase; letter-spacing: 0; font-size: 2rem; }
+html:is([data-theme],:not([data-theme])) .tier-card > b, html:is([data-theme],:not([data-theme])) .price-number { font-stretch: 78%; font-weight: 800; letter-spacing: -.01em; }
+
+/* film grain over everything */
+.gx-grain { position: fixed; inset: -100px; z-index: 9000; pointer-events: none; opacity: .085; mix-blend-mode: overlay; background-size: 220px 220px; animation: gxGrain .8s steps(5) infinite; }
+html[data-theme=light] .gx-grain { opacity: .12; mix-blend-mode: multiply; filter: contrast(.6) brightness(1.4); }
+@keyframes gxGrain { 0%{transform:translate(0,0)} 20%{transform:translate(-37px,22px)} 40%{transform:translate(28px,-41px)} 60%{transform:translate(-14px,-19px)} 80%{transform:translate(45px,33px)} 100%{transform:translate(0,0)} }
+
+/* gaussian reveal for headings lives in showcase.css */
+.hero h1 .title-line { animation: gxFocus 1.4s cubic-bezier(.16,1,.3,1) both; }
+.hero h1 .title-line:nth-child(2) { animation-delay: .12s; } .hero h1 .title-line:nth-child(3) { animation-delay: .24s; }
+@keyframes gxFocus { from { filter: blur(22px); opacity: 0; transform: translateY(20px); } to { filter: none; opacity: 1; transform: none; } }
+
+/* type marquee band (motion-blurred by scroll speed) */
+.gx-marquee { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); position: relative; z-index: 2; width: 100vw; margin: clamp(2rem, 6vw, 5rem) 0 clamp(1rem, 3vw, 2rem) calc(50% - 50vw); overflow: hidden; padding: .6rem 0; }
+.gx-mrow { display: flex; white-space: nowrap; will-change: transform; }
+.gx-mtrack { display: flex; flex: none; }
+.gx-mrow span {
+  font: 800 clamp(3.6rem, 9vw, 9rem)/.92 "Archivo", Arial, sans-serif; font-stretch: 70%; text-transform: uppercase; letter-spacing: -.01em;
+  padding-right: .32em;
+}
+.gx-mrow:nth-child(1) span { color: #8fa8ff; text-shadow: 0 0 40px #5b7cff59; }
+.gx-mrow:nth-child(2) span { color: #b9a6ff; text-shadow: 0 0 40px #8f6cff4d; }
+.gx-mrow:nth-child(3) span { color: #8fe3ec; text-shadow: 0 0 40px #4fd0e04d; }
+html[data-theme=light] .gx-mrow:nth-child(1) span { color: #2a4fd6; text-shadow: none; }
+html[data-theme=light] .gx-mrow:nth-child(2) span { color: #6a4be0; text-shadow: none; }
+html[data-theme=light] .gx-mrow:nth-child(3) span { color: #1497a8; text-shadow: none; }
+.gx-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+@media (max-width: 640px) {
+  html:is([data-theme],:not([data-theme])) .hero h1 { font-size: clamp(3rem, 15vw, 4.6rem); }
+  html:is([data-theme],:not([data-theme])) .hero h1 .title-line { white-space: normal; }
+  html:is([data-theme],:not([data-theme])) .section h2 { font-size: clamp(2.8rem, 14vw, 4.2rem); }
+  html:is([data-theme],:not([data-theme])) .contact h2 { font-size: clamp(2.8rem, 14vw, 4.4rem); }
+  html:is([data-theme],:not([data-theme])) .kicker, html:is([data-theme],:not([data-theme])) .sx-kicker { font-size: .85rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gx-grain { animation: none; }
+  .hero h1 .title-line { animation: none; }
+  html.sx-js .section h2.sx-pre, html.sx-js .sx-rise { filter: none; transform: none; opacity: 1; }
+}

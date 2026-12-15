@@ -26,7 +26,7 @@
   var playSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
 
   /* ---------------- wall ---------------- */
-  var wall, rows = [], plane, stage, L = lang();
+  var wall, rows = [], plane, stage, mbNode, L = lang();
 
   function cardHTML(i, dup) {
     var p = P[i], t = T[L];
@@ -78,6 +78,8 @@
     [].forEach.call(wall.querySelectorAll('.sx-row'), function (r, k) {
       var seen = {}; [].forEach.call(r.querySelectorAll('.sx-card'), function (c) { if (k > 0 || seen[c.dataset.i]) { c.tabIndex = -1; c.setAttribute('aria-hidden', 'true'); } seen[c.dataset.i] = 1; });
     });
+    wall.insertAdjacentHTML('beforeend', '<svg class="gx-svg" aria-hidden="true" style="position:absolute;width:0;height:0"><filter id="sx-mb" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0"/></filter></svg>');
+    mbNode = wall.querySelector('#sx-mb feGaussianBlur');
     plane = wall.querySelector('.sx-plane');
     stage = wall.querySelector('.sx-stage');
     rows = [].map.call(wall.querySelectorAll('.sx-row'), function (el, k) {
@@ -229,6 +231,7 @@
         var rx = 34 - 20 * e + mouse.y * -4, rz = -9 + 4 * e, sc = .86 + .14 * e, ry = mouse.x * 5;
         plane.style.transform = 'translate(-50%,-50%) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
         var boost = Math.min(6, Math.abs(vel) / 220);
+        if (mbNode && !reduce) { var mb = Math.min(16, boost * 3.5); mbNode.setAttribute('stdDeviation', mb.toFixed(2) + ' 0'); plane.style.filter = mb > .3 ? 'url(#sx-mb)' : ''; }
         var sdir = vel < -30 ? -1 : 1;
         rows.forEach(function (row, k) {
           row.speed += (row.target - row.speed) * Math.min(1, dt * 3);
