@@ -6,7 +6,7 @@
 
 /* ---------- tokens ---------- */
 :root {
-  --ink: #f3f5fb; --muted: #b7bfd2; --line: #ffffff1f; --blue: #7c9dff; --paper: #14161d; --panel-dark: #14161d;
+  --ink: #f3f5fb; --muted: #b7bfd2; --line: #ffffff1f; --blue: #7c9dff; --paper: #0c0d12; --panel-dark: #0c0d12;
   --gx-glass: linear-gradient(180deg, #ffffff12, #ffffff05), #191c26b8;
   --gx-glass-strong: linear-gradient(180deg, #ffffff1f, #ffffff08), #1d2234cc;
   --gx-border: #ffffff1f; --gx-hi: inset 0 1px 0 #ffffff26;
@@ -34,7 +34,7 @@ html[data-theme=light] {
 
 /* ---------- canvas backdrop ---------- */
 .gx-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
-html, body { background: #14161d; }
+html, body { background: #0c0d12; }
 html[data-theme=light], html[data-theme=light] body { background: #eef1f8; }
 html.gx-nogl body { background: radial-gradient(90% 70% at 80% 100%, #1d4fd6 0%, #071233 45%, #000 75%) fixed; }
 html:is([data-theme],:not([data-theme])) .site-shell { background: transparent !important; position: relative; z-index: 1; }
@@ -318,3 +318,9 @@ html[data-theme=light] .tier-card.active .tier-radio { background: #0a1024; colo
 html[data-theme=light] .hero h1 .title-line.accent .kinetic-letter { color: #2a4fd6; }
 html[data-theme=light] .hero h1 .title-line.accent .kinetic-word:nth-child(2) .kinetic-letter { color: #5b3fd9; }
 html[data-theme=light] .hero h1 .title-line.accent { text-shadow: none; }
+
+/* extra legibility on the dark ground */
+html:not([data-theme=light]) .section-lead, html:not([data-theme=light]) .hero-intro, html:not([data-theme=light]) .contact > p:not(.kicker),
+html:not([data-theme=light]) .sx-hint, html:not([data-theme=light]) .section h2, html:not([data-theme=light]) .hero h1, html:not([data-theme=light]) .context-ledger { text-shadow: 0 2px 18px #000c; }
+html:not([data-theme=light]) .section-lead, html:not([data-theme=light]) .hero-intro, html:not([data-theme=light]) .sx-hint { color: #c4cbdc; }
+html:not([data-theme=light]) .section h2 em, html:not([data-theme=light]) .contact h2 em, html:not([data-theme=light]) .sx-title span { text-shadow: none; }
